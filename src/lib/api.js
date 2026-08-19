@@ -25,6 +25,19 @@ export async function getTasksForDate(dateStr) {
   return data
 }
 
+export async function getTasksInRange(startDateStr, endDateStr) {
+  const { start } = localDayBounds(startDateStr)
+  const { end } = localDayBounds(endDateStr)
+  const { data, error } = await supabase
+    .from('tasks')
+    .select('*')
+    .gte('due', start)
+    .lte('due', end)
+    .order('due')
+  if (error) throw error
+  return data
+}
+
 export async function getTasksWithoutDueDate() {
   const { data, error } = await supabase
     .from('tasks')

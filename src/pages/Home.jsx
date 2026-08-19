@@ -4,7 +4,8 @@ import { ChevronRight, Flame, Plus, Dumbbell } from 'lucide-react'
 import LineChart from '../components/LineChart'
 import AddTaskForm from '../components/AddTaskForm'
 import NoteOfTheDay from '../components/NoteOfTheDay'
-import { useTasksForDate, useCreateTask } from '../hooks/useTasks'
+import TaskList from '../components/TaskList'
+import { useTasksForDate, useTasksInRange, useCreateTask, useUpdateTask, useDeleteTask } from '../hooks/useTasks'
 import { useHabits, useHabitLog, habitName, habitColor } from '../hooks/useHabits'
 import { habitColorHex } from '../lib/colors'
 import { useTaskProgress } from '../hooks/useTaskProgress'
@@ -12,11 +13,17 @@ import { todayStr, addDays, formatDateStr } from '../lib/date'
 
 export default function Home() {
   const today = todayStr()
+  const weekStart = addDays(today, 1)
+  const weekEnd = addDays(today, 6)
   const [showForm, setShowForm] = useState(false)
+  const [editingTask, setEditingTask] = useState(null)
   const { tasks, loading: tasksLoading, refetch: refetchTasks } = useTasksForDate(today)
+  const { tasks: weekTasks, loading: weekTasksLoading, toggle: toggleWeekTask, refetch: refetchWeekTasks } = useTasksInRange(weekStart, weekEnd)
   const { habits, loading: habitsLoading, toggle: toggleHabit, isDoneOnViewedDate } = useHabits(today, true)
   const { data: weekData, loading: chartLoading } = useTaskProgress('week')
   const { create: createTask } = useCreateTask()
+  const { save: saveTask } = useUpdateTask()
+  const { remove: removeTask } = useDeleteTask()
 
   const gymHabit = habits.find(h => habitName(h).trim().toLowerCase() === 'gym')
   const { dates: gymDates, loading: gymLoading } = useHabitLog(gymHabit?.id || null, new Date().getFullYear())
@@ -30,6 +37,19 @@ export default function Home() {
   async function handleCreateTask(form) {
     await createTask(form)
     if (!form.due || formatDateStr(new Date(form.due)) === today) refetchTasks()
+    else refetchWeekTasks()
+  }
+
+  async function handleUpdateTask(form) {
+    await saveTask(editingTask.id, form)
+    refetchTasks()
+    refetchWeekTasks()
+  }
+
+  async function handleDeleteTask() {
+    await removeTask(editingTask.id)
+    refetchTasks()
+    refetchWeekTasks()
   }
 
   return (
@@ -68,6 +88,15 @@ export default function Home() {
           </p>
         )}
       </Card>
+
+      <TaskList
+        tasks={weekTasks}
+        loading={weekTasksLoading}
+        toggle={toggleWeekTask}
+        onEdit={setEditingTask}
+        title="This week"
+        emptyLabel="No upcoming tasks this week"
+      />
 
       <SectionCard to="/habits" label="Habit streaks">
         {habitsLoading ? (
@@ -144,6 +173,15 @@ export default function Home() {
           defaultDate={today}
           onSubmit={handleCreateTask}
           onClose={() => setShowForm(false)}
+        />
+      )}
+
+      {editingTask && (
+        <AddTaskForm
+          initialTask={editingTask}
+          onSubmit={handleUpdateTask}
+          onDelete={handleDeleteTask}
+          onClose={() => setEditingTask(null)}
         />
       )}
     </div>

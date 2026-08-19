@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { getTasksForDate, getTasksWithoutDueDate, getAllTasks, updateTaskStatus, createTask, updateTask, deleteTask } from '../lib/api'
+import { getTasksForDate, getTasksInRange, getTasksWithoutDueDate, getAllTasks, updateTaskStatus, createTask, updateTask, deleteTask } from '../lib/api'
 
 export function useTasksForDate(dateStr) {
   const [tasks, setTasks] = useState([])
@@ -13,6 +13,30 @@ export function useTasksForDate(dateStr) {
       .catch(setError)
       .finally(() => setLoading(false))
   }, [dateStr])
+
+  useEffect(() => { refetch() }, [refetch])
+
+  const toggle = useCallback(async (id, currentStatus) => {
+    const newStatus = currentStatus === 'Hecho' ? 'Pendiente' : 'Hecho'
+    setTasks(prev => prev.map(t => t.id === id ? { ...t, status: newStatus } : t))
+    await updateTaskStatus(id, newStatus)
+  }, [])
+
+  return { tasks, loading, error, toggle, refetch }
+}
+
+export function useTasksInRange(startDateStr, endDateStr) {
+  const [tasks, setTasks] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+
+  const refetch = useCallback(() => {
+    setLoading(true)
+    return getTasksInRange(startDateStr, endDateStr)
+      .then(setTasks)
+      .catch(setError)
+      .finally(() => setLoading(false))
+  }, [startDateStr, endDateStr])
 
   useEffect(() => { refetch() }, [refetch])
 
