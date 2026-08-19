@@ -31,7 +31,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <div style={{ minHeight: '100dvh', background: 'var(--bg)' }}>
-        <main style={{ maxWidth: 480, margin: '0 auto', padding: '0 16px 96px' }}>
+        <main style={{ maxWidth: 480, margin: '0 auto', padding: 'env(safe-area-inset-top, 0px) 16px 96px' }}>
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/tasks" element={<TasksPage />} />
