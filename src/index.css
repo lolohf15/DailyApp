@@ -46,3 +46,10 @@ input {
   background: var(--border);
   border-radius: 2px;
 }
+
+/* iOS Safari auto-zooms the page on focus into any field under 16px. */
+@media (max-width: 767px) {
+  input, select, textarea {
+    font-size: 16px !important;
+  }
+}
