@@ -29,6 +29,7 @@ export default function DayRail({ tasks, dateStr, isToday }) {
   const timedTasks = tasks.filter(t => hasDueTime(t.due))
 
   const timedEvents = events.filter(e => e.start?.dateTime)
+  const allDayEvents = events.filter(e => e.start?.date && !e.start?.dateTime)
 
   const hours = Array.from({ length: TOTAL_HOURS }, (_, i) => START_HOUR + i)
 
@@ -39,6 +40,29 @@ export default function DayRail({ tasks, dateStr, isToday }) {
       borderRadius: 16,
       overflow: 'hidden',
     }}>
+      {allDayEvents.length > 0 && (
+        <div style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          gap: 6,
+          padding: '10px 12px',
+          borderBottom: '1px solid var(--border)',
+        }}>
+          {allDayEvents.map(event => (
+            <span key={event.id} style={{
+              fontSize: 11,
+              color: 'var(--success)',
+              background: 'rgba(95,217,160,0.1)',
+              border: '1px solid rgba(95,217,160,0.3)',
+              borderRadius: 6,
+              padding: '3px 8px',
+            }}>
+              {event.summary}
+            </span>
+          ))}
+        </div>
+      )}
+
       <div style={{ position: 'relative', height: TOTAL_HOURS * HOUR_HEIGHT }}>
 
         {/* Hour grid lines */}

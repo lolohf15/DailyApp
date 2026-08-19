@@ -194,10 +194,14 @@ export async function saveNote(dateStr, content) {
   return data
 }
 
-// Google Calendar (untouched — external data, not migrated)
+// Google Calendar (external data, not migrated — proxied through calendar-proxy)
 
 export async function getCalendarEvents(dateStr) {
-  const url = dateStr ? `${CALENDAR_PROXY}?date=${dateStr}` : CALENDAR_PROXY
+  let url = CALENDAR_PROXY
+  if (dateStr) {
+    const { start, end } = localDayBounds(dateStr)
+    url = `${CALENDAR_PROXY}?timeMin=${encodeURIComponent(start)}&timeMax=${encodeURIComponent(end)}`
+  }
   const res = await fetch(url, {
     headers: await authHeaders(),
   })
