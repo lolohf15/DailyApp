@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { formatDateStr } from '../lib/date'
+import { formatDateStr, todayStr } from '../lib/date'
 
 const CELL = 16
 const GAP = 4
@@ -34,7 +34,7 @@ function buildWeeks(year) {
   return weeks
 }
 
-function HalfGrid({ weeks, doneSet, color }) {
+function HalfGrid({ weeks, doneSet, color, today, onToggleDate }) {
   const width = weeks.length * (CELL + GAP) - GAP
   const height = MONTH_LABEL_HEIGHT + 7 * (CELL + GAP) - GAP
 
@@ -60,6 +60,7 @@ function HalfGrid({ weeks, doneSet, color }) {
           {week.map((day, di) => {
             if (!day.inYear) return null
             const done = doneSet.has(day.dateStr)
+            const editable = onToggleDate && day.dateStr < today
             return (
               <rect
                 key={day.dateStr}
@@ -69,8 +70,10 @@ function HalfGrid({ weeks, doneSet, color }) {
                 height={CELL}
                 rx={4}
                 fill={done ? color : 'var(--surface-alt)'}
+                style={editable ? { cursor: 'pointer' } : undefined}
+                onClick={editable ? () => onToggleDate(day.dateStr, done) : undefined}
               >
-                <title>{day.dateStr}{done ? ' — done' : ''}</title>
+                <title>{day.dateStr}{done ? ' — done' : ''}{editable ? ' (tap to edit)' : ''}</title>
               </rect>
             )
           })}
@@ -80,9 +83,10 @@ function HalfGrid({ weeks, doneSet, color }) {
   )
 }
 
-export default function CalendarGrid({ year, doneDates, color }) {
+export default function CalendarGrid({ year, doneDates, color, onToggleDate }) {
   const weeks = useMemo(() => buildWeeks(year), [year])
   const doneSet = useMemo(() => new Set(doneDates), [doneDates])
+  const today = todayStr()
 
   const splitIndex = useMemo(() => {
     const idx = weeks.findIndex(week => {
@@ -97,8 +101,8 @@ export default function CalendarGrid({ year, doneDates, color }) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-      <HalfGrid weeks={firstHalf} doneSet={doneSet} color={color} />
-      <HalfGrid weeks={secondHalf} doneSet={doneSet} color={color} />
+      <HalfGrid weeks={firstHalf} doneSet={doneSet} color={color} today={today} onToggleDate={onToggleDate} />
+      <HalfGrid weeks={secondHalf} doneSet={doneSet} color={color} today={today} onToggleDate={onToggleDate} />
     </div>
   )
 }

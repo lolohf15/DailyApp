@@ -124,18 +124,20 @@ export function useHabitLog(habitId, year) {
   const [dates, setDates] = useState([])
   const [loading, setLoading] = useState(true)
 
-  useEffect(() => {
+  const refetch = useCallback(() => {
     if (!habitId) {
       setDates([])
       setLoading(false)
-      return
+      return Promise.resolve()
     }
     setLoading(true)
-    getHabitLogForYear(habitId, year)
+    return getHabitLogForYear(habitId, year)
       .then(setDates)
       .catch(() => setDates([]))
       .finally(() => setLoading(false))
   }, [habitId, year])
 
-  return { dates, loading }
+  useEffect(() => { refetch() }, [refetch])
+
+  return { dates, loading, refetch }
 }

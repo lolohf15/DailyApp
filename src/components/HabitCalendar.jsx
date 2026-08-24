@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react'
-import { CalendarDays } from 'lucide-react'
+import { CalendarDays, Maximize2 } from 'lucide-react'
 import CalendarGrid from './CalendarGrid'
 import SegmentedControl from './SegmentedControl'
+import HabitLogModal from './HabitLogModal'
 import { useHabitLog } from '../hooks/useHabits'
 import { habitName, habitColor } from '../hooks/useHabits'
 import { habitColorHex } from '../lib/colors'
+import { logHabitDay, unlogHabitDay } from '../lib/api'
 
 export default function HabitCalendar({ habits }) {
   const currentYear = new Date().getFullYear()
@@ -12,6 +14,7 @@ export default function HabitCalendar({ habits }) {
 
   const [selectedHabitId, setSelectedHabitId] = useState(habits[0]?.id || null)
   const [selectedYear, setSelectedYear] = useState(currentYear)
+  const [showLogModal, setShowLogModal] = useState(false)
 
   useEffect(() => {
     if ((!selectedHabitId || !habits.some(h => h.id === selectedHabitId)) && habits.length > 0) {
@@ -21,15 +24,31 @@ export default function HabitCalendar({ habits }) {
 
   const selectedHabit = habits.find(h => h.id === selectedHabitId)
   const color = selectedHabit ? habitColorHex(habitColor(selectedHabit)) : 'var(--accent)'
-  const { dates, loading } = useHabitLog(selectedHabitId, selectedYear)
+  const { dates, loading, refetch } = useHabitLog(selectedHabitId, selectedYear)
+
+  async function handleToggleDate(dateStr, wasDone) {
+    if (!selectedHabitId) return
+    if (wasDone) await unlogHabitDay(selectedHabitId, dateStr)
+    else await logHabitDay(selectedHabitId, dateStr)
+    refetch()
+  }
 
   return (
     <div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 10, paddingLeft: 2 }}>
         <CalendarDays size={15} style={{ color: 'var(--muted)' }} />
-        <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--muted)', letterSpacing: '0.07em', textTransform: 'uppercase' }}>
+        <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--muted)', letterSpacing: '0.07em', textTransform: 'uppercase', flex: 1 }}>
           Calendar
         </span>
+        {selectedHabit && (
+          <button
+            onClick={() => setShowLogModal(true)}
+            aria-label="Expand calendar to log a past day"
+            style={{ background: 'none', border: 'none', color: 'var(--muted)', cursor: 'pointer', display: 'flex', padding: 2 }}
+          >
+            <Maximize2 size={14} />
+          </button>
+        )}
       </div>
 
       {habits.length === 0 ? (
@@ -90,10 +109,19 @@ export default function HabitCalendar({ habits }) {
             {loading ? (
               <p style={{ fontSize: 13, color: 'var(--muted)' }}>Loading...</p>
             ) : (
-              <CalendarGrid year={selectedYear} doneDates={dates} color={color} />
+              <>
+                <CalendarGrid year={selectedYear} doneDates={dates} color={color} onToggleDate={handleToggleDate} />
+                <p style={{ fontSize: 11, color: 'var(--muted)', marginTop: 10 }}>
+                  Tap a past day to mark it done or undo it — for logging a day you forgot at the time.
+                </p>
+              </>
             )}
           </div>
         </div>
+      )}
+
+      {showLogModal && selectedHabit && (
+        <HabitLogModal habit={selectedHabit} onClose={() => setShowLogModal(false)} />
       )}
     </div>
   )

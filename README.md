@@ -7,6 +7,7 @@ Create `.env.local` (never commit this):
 ```
 VITE_SUPABASE_URL=https://bdukliitrvuumleaftlp.supabase.co
 VITE_SUPABASE_ANON_KEY=<from Supabase Dashboard → Settings → API → anon public>
+VITE_VAPID_PUBLIC_KEY=<see "Daily check-in push notifications" below>
 ```
 
 ## Data model
@@ -22,7 +23,14 @@ a curated palette (`habits.color`). Checking a habit off writes a dated row to `
 calendar. Unchecking a habit deletes that day's row.
 
 Tasks carry a `completed_at` date, set automatically when `status` becomes `Hecho` and cleared
-if moved away from it — this powers the Progreso line chart.
+if moved away from it — this powers the History > Tasks line chart.
+
+Every Monday at 00:00 America/Mexico_City, a `pg_cron` job (`reset-weekly-board`, see
+`supabase/migrations/20260824090000_weekly_board_reset.sql`) flips every `Hecho` task back to
+`Pendiente` so the Board starts the week fresh — `completed_at` is left untouched, so past
+completions still show up correctly in History on their original date. This assumes
+America/Mexico_City (see `src/lib/timezone.js`); if that's wrong, edit the cron expression in
+that migration.
 
 ## Notes (daily journal)
 
@@ -57,6 +65,45 @@ you're confident nothing needs the Notion data anymore.
 6. Click **Exchange authorization code for tokens**
 7. Copy the **Refresh token** value → use it in the `supabase secrets set` command above
 
+## Daily check-in push notifications
+
+Every day at 22:00 America/Mexico_City, a `pg_cron` job (`daily-checkin-push`, see
+`supabase/migrations/20260824110000_daily_checkin_cron.sql`) calls the `send-daily-checkin`
+Edge Function, which sends a real Web Push notification to every row in `push_subscriptions`.
+Tapping it opens `/checkin`. This assumes America/Mexico_City (see `src/lib/timezone.js`); if
+that's wrong, edit the cron expression in that migration.
+
+**iOS caveat:** Web Push only works on iOS once Diario has been "Added to Home Screen" (iOS
+16.4+) — it does not work in a regular Safari tab. `NotificationSetting` on Home detects this
+and shows the instruction instead of a toggle.
+
+One-time setup:
+
+1. Generate a VAPID key pair:
+   ```bash
+   npx web-push generate-vapid-keys
+   ```
+2. Public key → `.env.local` as `VITE_VAPID_PUBLIC_KEY` (and in Vercel's env vars).
+3. Private key + subject → Edge Function secrets (never shipped to the client):
+   ```bash
+   supabase secrets set --project-ref bdukliitrvuumleaftlp \
+     VAPID_PUBLIC_KEY=<same public key as above> \
+     VAPID_PRIVATE_KEY=<from step 1> \
+     VAPID_SUBJECT=mailto:lorenzohf06@gmail.com
+   ```
+4. Store the service-role key in Supabase Vault so the cron job can call the Edge Function
+   (run once from the SQL editor — **do not** commit the raw key to git):
+   ```sql
+   select vault.create_secret('<service-role-key-from-dashboard>', 'service_role_key');
+   ```
+5. Deploy the function (see "Deploy Edge Functions" below) and apply the migrations (see
+   "Apply database migrations" below).
+
+To test without waiting for 22:00:
+```bash
+supabase functions invoke send-daily-checkin --project-ref bdukliitrvuumleaftlp
+```
+
 ## Apply database migrations
 
 ```bash
@@ -69,6 +116,7 @@ supabase db push --linked
 
 ```bash
 supabase functions deploy calendar-proxy --project-ref bdukliitrvuumleaftlp
+supabase functions deploy send-daily-checkin --project-ref bdukliitrvuumleaftlp
 ```
 
 ## Add yourself as a Supabase Auth user

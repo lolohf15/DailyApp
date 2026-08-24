@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { Plus } from 'lucide-react'
+import { Plus, CalendarRange } from 'lucide-react'
 import DateNav from './DateNav'
 import DayRail from './DayRail'
 import TaskList from './TaskList'
 import HabitGrid from './HabitGrid'
 import AddTaskForm from './AddTaskForm'
+import MonthCalendarModal from './MonthCalendarModal'
 import { useTasksForDate, useTasksWithoutDueDate, useCreateTask, useUpdateTask, useDeleteTask } from '../hooks/useTasks'
 import { useHabits } from '../hooks/useHabits'
 import { todayStr, addDays, parseDateStr } from '../lib/date'
@@ -13,6 +14,7 @@ export default function TodayView() {
   const [selectedDate, setSelectedDate] = useState(todayStr())
   const [showForm, setShowForm] = useState(false)
   const [editingTask, setEditingTask] = useState(null)
+  const [showMonthCalendar, setShowMonthCalendar] = useState(false)
   const isToday = selectedDate === todayStr()
 
   const rawLabel = parseDateStr(selectedDate).toLocaleDateString('en', { weekday: 'long', day: 'numeric', month: 'long' })
@@ -59,6 +61,25 @@ export default function TodayView() {
           />
         </div>
         <button
+          onClick={() => setShowMonthCalendar(true)}
+          aria-label="Open month calendar"
+          style={{
+            width: 32,
+            height: 32,
+            borderRadius: 10,
+            border: '1px solid var(--border)',
+            background: 'var(--surface-alt)',
+            color: 'var(--text)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'pointer',
+            flexShrink: 0,
+          }}
+        >
+          <CalendarRange size={16} />
+        </button>
+        <button
           onClick={() => setShowForm(true)}
           aria-label="New task"
           style={{
@@ -79,7 +100,7 @@ export default function TodayView() {
         </button>
       </div>
 
-      <DayRail tasks={dayTasks} dateStr={selectedDate} isToday={isToday} />
+      <DayRail tasks={dayTasks} dateStr={selectedDate} isToday={isToday} onEditTask={setEditingTask} />
       <TaskList tasks={dayTasks} loading={dayTasksLoading} toggle={toggleDayTask} onEdit={setEditingTask} title="Tasks" emptyLabel="No tasks for this day" />
       <TaskList tasks={noDueTasks} loading={noDueLoading} toggle={toggleNoDueTask} onEdit={setEditingTask} title="No date" emptyLabel="No undated tasks" />
       <HabitGrid habits={habits} loading={habitsLoading} toggle={toggleHabit} isDoneOnViewedDate={isDoneOnViewedDate} isToday={isToday} />
@@ -98,6 +119,14 @@ export default function TodayView() {
           onSubmit={handleUpdateTask}
           onDelete={handleDeleteTask}
           onClose={() => setEditingTask(null)}
+        />
+      )}
+
+      {showMonthCalendar && (
+        <MonthCalendarModal
+          initialDateStr={selectedDate}
+          onSelectDate={setSelectedDate}
+          onClose={() => setShowMonthCalendar(false)}
         />
       )}
     </div>

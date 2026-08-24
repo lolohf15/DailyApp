@@ -6,7 +6,8 @@ import Nav from './components/Nav'
 import Home from './pages/Home'
 import TasksPage from './pages/TasksPage'
 import HabitsPage from './pages/HabitsPage'
-import ProgressPage from './pages/ProgressPage'
+import HistoryPage from './pages/HistoryPage'
+import CheckinPage from './pages/CheckinPage'
 
 export default function App() {
   const [session, setSession] = useState(undefined)
@@ -36,7 +37,8 @@ export default function App() {
             <Route path="/" element={<Home />} />
             <Route path="/tasks" element={<TasksPage />} />
             <Route path="/habits" element={<HabitsPage />} />
-            <Route path="/progress" element={<ProgressPage />} />
+            <Route path="/history" element={<HistoryPage />} />
+            <Route path="/checkin" element={<CheckinPage />} />
           </Routes>
         </main>
         <Nav />

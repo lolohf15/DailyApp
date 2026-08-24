@@ -1,11 +1,11 @@
 import { NavLink } from 'react-router-dom'
-import { Home, CalendarDays, Flame, LineChart } from 'lucide-react'
+import { Home, CalendarDays, Flame, Archive } from 'lucide-react'
 
 const TABS = [
   { to: '/', label: 'Home', icon: Home, end: true },
   { to: '/tasks', label: 'Tasks', icon: CalendarDays },
   { to: '/habits', label: 'Habits', icon: Flame },
-  { to: '/progress', label: 'Progress', icon: LineChart },
+  { to: '/history', label: 'History', icon: Archive },
 ]
 
 export default function Nav() {

@@ -207,7 +207,30 @@ export async function saveNote(dateStr, content) {
   return data
 }
 
+// Push subscriptions
+
+export async function subscribeToPush({ endpoint, p256dh, auth }) {
+  const { error } = await supabase
+    .from('push_subscriptions')
+    .upsert({ endpoint, p256dh, auth_key: auth }, { onConflict: 'endpoint' })
+  if (error) throw error
+}
+
+export async function unsubscribeFromPush(endpoint) {
+  const { error } = await supabase.from('push_subscriptions').delete().eq('endpoint', endpoint)
+  if (error) throw error
+}
+
 // Google Calendar (external data, not migrated — proxied through calendar-proxy)
+
+export async function getCalendarEventsInRange(startDateStr, endDateStr) {
+  const { start } = localDayBounds(startDateStr)
+  const { end } = localDayBounds(endDateStr)
+  const url = `${CALENDAR_PROXY}?timeMin=${encodeURIComponent(start)}&timeMax=${encodeURIComponent(end)}`
+  const res = await fetch(url, { headers: await authHeaders() })
+  if (!res.ok) return { items: [] }
+  return res.json()
+}
 
 export async function getCalendarEvents(dateStr) {
   let url = CALENDAR_PROXY
