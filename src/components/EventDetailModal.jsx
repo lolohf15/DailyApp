@@ -17,8 +17,9 @@ function formatDateLabel(event) {
 export default function EventDetailModal({ event, onClose }) {
   return (
     <div
-      onClick={onClose}
-      style={{
+        onClick={onClose}
+        className="sheet-backdrop"
+        style={{
         position: 'fixed',
         inset: 0,
         background: 'rgba(0,0,0,0.6)',
@@ -30,17 +31,27 @@ export default function EventDetailModal({ event, onClose }) {
     >
       <div
         onClick={e => e.stopPropagation()}
+        className="sheet"
         style={{
           background: 'var(--surface)',
           border: '1px solid var(--border)',
           borderBottom: 'none',
           borderRadius: '20px 20px 0 0',
-          padding: '20px 20px calc(20px + env(safe-area-inset-bottom, 0px))',
           width: '100%',
           maxWidth: 480,
+          maxHeight: '85vh',
+          display: 'flex',
+          flexDirection: 'column',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 18, gap: 12 }}>
+        <div style={{
+          display: 'flex',
+          alignItems: 'flex-start',
+          justifyContent: 'space-between',
+          gap: 12,
+          padding: '20px 20px 18px',
+          flexShrink: 0,
+        }}>
           <div>
             <p style={{ fontSize: 11, fontWeight: 600, color: 'var(--success)', letterSpacing: '0.07em', textTransform: 'uppercase', marginBottom: 4 }}>
               {event.calendarSummary || 'Google Calendar'}
@@ -56,7 +67,13 @@ export default function EventDetailModal({ event, onClose }) {
           </button>
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div style={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 14,
+          overflowY: 'auto',
+          padding: '0 20px calc(20px + env(safe-area-inset-bottom, 0px))',
+        }}>
           <div>
             <p style={{ fontSize: 14, color: 'var(--text)' }}>{formatDateLabel(event)}</p>
             <p style={{ fontSize: 13, color: 'var(--muted)', marginTop: 2 }}>{formatTimeRange(event)}</p>
@@ -72,7 +89,7 @@ export default function EventDetailModal({ event, onClose }) {
           {event.description && (
             <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
               <AlignLeft size={14} color="var(--muted)" style={{ marginTop: 2, flexShrink: 0 }} />
-              <p style={{ fontSize: 13, color: 'var(--text)', lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>{event.description}</p>
+              <p style={{ fontSize: 13, color: 'var(--text)', lineHeight: 1.5, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{event.description}</p>
             </div>
           )}
 
@@ -81,7 +98,7 @@ export default function EventDetailModal({ event, onClose }) {
               href={event.htmlLink}
               target="_blank"
               rel="noopener noreferrer"
-              style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: 'var(--accent)', textDecoration: 'none' }}
+              style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: 'var(--accent)', textDecoration: 'none', flexShrink: 0 }}
             >
               <ExternalLink size={14} />
               Open in Google Calendar

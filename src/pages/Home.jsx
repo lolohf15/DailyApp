@@ -57,12 +57,9 @@ export default function Home() {
     refetchWeekTasks()
   }
 
-  let i = 0
-  const nextDelay = () => `${i++ * 40}ms`
-
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12, paddingTop: 20 }}>
-      <div className="stagger-in" style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 4, animationDelay: nextDelay() }}>
+      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 4 }}>
         <div>
           <h1 style={{ fontSize: 20, fontWeight: 600, letterSpacing: '-0.02em' }}>{greeting()}</h1>
           <p style={{ fontSize: 13, color: 'var(--muted)', marginTop: 2 }}>{dateLabel}</p>
@@ -70,13 +67,14 @@ export default function Home() {
         <button
           onClick={() => setShowForm(true)}
           aria-label="New task"
+          className="press"
           style={{
             width: 32,
             height: 32,
             borderRadius: 10,
             border: 'none',
             background: 'var(--accent)',
-            color: '#fff',
+            color: 'var(--bg)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -88,59 +86,45 @@ export default function Home() {
         </button>
       </div>
 
-      <div className="stagger-in" style={{ animationDelay: nextDelay() }}>
-        <NoteOfTheDay />
-      </div>
+      <NoteOfTheDay />
 
-      <div className="stagger-in" style={{ animationDelay: nextDelay() }}>
-        <Card to="/tasks" label="Today's tasks">
-          {tasksLoading ? (
-            <Loading />
-          ) : (
-            <p style={{ fontSize: 26, fontWeight: 600 }}>
-              {doneCount}<span style={{ color: 'var(--muted)', fontSize: 16, fontWeight: 400 }}> / {totalCount} done</span>
-            </p>
-          )}
-        </Card>
-      </div>
+      <Card to="/tasks" label="Today's tasks">
+        {tasksLoading ? (
+          <Loading />
+        ) : (
+          <p style={{ fontSize: 26, fontWeight: 600 }}>
+            {doneCount}<span style={{ color: 'var(--muted)', fontSize: 16, fontWeight: 400 }}> / {totalCount} done</span>
+          </p>
+        )}
+      </Card>
 
-      <div className="stagger-in" style={{ animationDelay: nextDelay() }}>
-        <TaskList
-          tasks={weekTasks}
-          loading={weekTasksLoading}
-          toggle={toggleWeekTask}
-          onEdit={setEditingTask}
-          title="This week"
-          emptyLabel="No upcoming tasks this week"
+      <TaskList
+        tasks={weekTasks}
+        loading={weekTasksLoading}
+        toggle={toggleWeekTask}
+        onEdit={setEditingTask}
+        title="This week"
+        emptyLabel="No upcoming tasks this week"
+      />
+
+      <SectionCard to="/habits" label="Habit streaks">
+        <HabitStreakList
+          habits={habits}
+          loading={habitsLoading}
+          isDoneOnViewedDate={isDoneOnViewedDate}
+          toggleHabit={toggleHabit}
         />
-      </div>
-
-      <div className="stagger-in" style={{ animationDelay: nextDelay() }}>
-        <SectionCard to="/habits" label="Habit streaks">
-          <HabitStreakList
-            habits={habits}
-            loading={habitsLoading}
-            isDoneOnViewedDate={isDoneOnViewedDate}
-            toggleHabit={toggleHabit}
-          />
-        </SectionCard>
-      </div>
+      </SectionCard>
 
       {!habitsLoading && habits.length > 0 && (
-        <div className="stagger-in" style={{ animationDelay: nextDelay() }}>
-          <WeeklyHabitCard habits={habits} />
-        </div>
+        <WeeklyHabitCard habits={habits} />
       )}
 
-      <div className="stagger-in" style={{ animationDelay: nextDelay() }}>
-        <Card to="/history" label="Task progress">
-          {chartLoading ? <Loading /> : <LineChart data={weekData} compact />}
-        </Card>
-      </div>
+      <Card to="/history" label="Task progress">
+        {chartLoading ? <Loading /> : <LineChart data={weekData} compact />}
+      </Card>
 
-      <div className="stagger-in" style={{ animationDelay: nextDelay() }}>
-        <NotificationSetting />
-      </div>
+      <NotificationSetting />
 
       {showForm && (
         <AddTaskForm

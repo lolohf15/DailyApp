@@ -70,7 +70,7 @@ export default function NotificationSetting() {
               border: status === 'subscribed' ? '1px solid var(--border)' : 'none',
               borderRadius: 8,
               padding: '7px 12px',
-              color: status === 'subscribed' ? 'var(--text)' : '#fff',
+              color: status === 'subscribed' ? 'var(--text)' : 'var(--bg)',
               fontSize: 12,
               fontWeight: 500,
               cursor: 'pointer',

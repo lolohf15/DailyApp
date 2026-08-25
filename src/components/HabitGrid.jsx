@@ -98,7 +98,7 @@ export default function HabitGrid({ habits, loading, toggle, isDoneOnViewedDate,
                 background: done ? color : 'transparent',
                 border: `1.5px solid ${done ? color : 'var(--border)'}`,
                 flexShrink: 0,
-                transition: 'all 0.15s',
+                transition: 'background-color 150ms ease, border-color 150ms ease',
               }} />
             </div>
           )

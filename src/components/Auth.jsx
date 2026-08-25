@@ -88,7 +88,7 @@ const buttonStyle = {
   border: 'none',
   borderRadius: 10,
   padding: '12px 14px',
-  color: '#fff',
+  color: 'var(--bg)',
   fontSize: 14,
   fontWeight: 500,
   cursor: 'pointer',

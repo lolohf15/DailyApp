@@ -80,6 +80,8 @@ function CheckBox({ checked, onClick }) {
   return (
     <button
       onClick={onClick}
+      aria-label={checked ? 'Mark as not done' : 'Mark as done'}
+      className="press tap-target"
       style={{
         width: 22,
         height: 22,
@@ -91,11 +93,11 @@ function CheckBox({ checked, onClick }) {
         justifyContent: 'center',
         cursor: 'pointer',
         flexShrink: 0,
-        transition: 'all 0.15s',
+        transition: 'border-color 150ms ease, background-color 150ms ease, transform 120ms var(--ease-out)',
         padding: 0,
       }}
     >
-      {checked && <Check size={12} color="#fff" strokeWidth={2.5} />}
+      {checked && <Check size={12} color="var(--bg)" strokeWidth={2.5} />}
     </button>
   )
 }

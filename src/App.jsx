@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { supabase } from './lib/supabase'
 import Auth from './components/Auth'
 import Nav from './components/Nav'
+import PageTransition from './components/PageTransition'
 import Home from './pages/Home'
 import TasksPage from './pages/TasksPage'
 import HabitsPage from './pages/HabitsPage'
@@ -32,14 +33,16 @@ export default function App() {
   return (
     <BrowserRouter>
       <div style={{ minHeight: '100dvh', background: 'var(--bg)' }}>
-        <main style={{ maxWidth: 480, margin: '0 auto', padding: 'env(safe-area-inset-top, 0px) 16px 96px' }}>
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/tasks" element={<TasksPage />} />
-            <Route path="/habits" element={<HabitsPage />} />
-            <Route path="/history" element={<HistoryPage />} />
-            <Route path="/checkin" element={<CheckinPage />} />
-          </Routes>
+        <main style={{ maxWidth: 480, margin: '0 auto', padding: 'env(safe-area-inset-top, 0px) 16px 96px', overflowX: 'hidden' }}>
+          <PageTransition>
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/tasks" element={<TasksPage />} />
+              <Route path="/habits" element={<HabitsPage />} />
+              <Route path="/history" element={<HistoryPage />} />
+              <Route path="/checkin" element={<CheckinPage />} />
+            </Routes>
+          </PageTransition>
         </main>
         <Nav />
       </div>

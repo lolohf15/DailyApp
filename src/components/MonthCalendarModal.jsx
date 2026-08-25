@@ -27,8 +27,9 @@ export default function MonthCalendarModal({ initialDateStr, onSelectDate, onClo
 
   return (
     <div
-      onClick={onClose}
-      style={{
+        onClick={onClose}
+        className="sheet-backdrop"
+        style={{
         position: 'fixed',
         inset: 0,
         background: 'rgba(0,0,0,0.6)',
@@ -40,6 +41,7 @@ export default function MonthCalendarModal({ initialDateStr, onSelectDate, onClo
     >
       <div
         onClick={e => e.stopPropagation()}
+        className="sheet"
         style={{
           background: 'var(--surface)',
           border: '1px solid var(--border)',

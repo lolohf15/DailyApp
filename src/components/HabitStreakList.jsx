@@ -37,7 +37,7 @@ export default function HabitStreakList({ habits, loading, isDoneOnViewedDate, t
               background: done ? color : 'transparent',
               border: `1.5px solid ${done ? color : 'var(--border)'}`,
               flexShrink: 0,
-              transition: 'all 150ms var(--ease-out)',
+              transition: 'background-color 150ms var(--ease-out), border-color 150ms var(--ease-out)',
             }} />
             <span style={{ flex: 1, fontSize: 14, color: done ? 'var(--text)' : 'var(--muted)' }}>{name}</span>
             {streak > 0 && (

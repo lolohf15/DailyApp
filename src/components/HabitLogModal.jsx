@@ -37,8 +37,9 @@ export default function HabitLogModal({ habit, onClose }) {
 
   return (
     <div
-      onClick={onClose}
-      style={{
+        onClick={onClose}
+        className="sheet-backdrop"
+        style={{
         position: 'fixed',
         inset: 0,
         background: 'rgba(0,0,0,0.6)',
@@ -50,6 +51,7 @@ export default function HabitLogModal({ habit, onClose }) {
     >
       <div
         onClick={e => e.stopPropagation()}
+        className="sheet"
         style={{
           background: 'var(--surface)',
           border: '1px solid var(--border)',
@@ -110,7 +112,7 @@ export default function HabitLogModal({ habit, onClose }) {
                     borderRadius: 10,
                     border: isToday ? `1.5px solid ${color}` : '1px solid transparent',
                     background: done ? color : 'var(--surface-alt)',
-                    color: done ? '#fff' : cell.inMonth ? 'var(--text)' : 'var(--border)',
+                    color: done ? 'var(--bg)' : cell.inMonth ? 'var(--text)' : 'var(--border)',
                     fontSize: 13,
                     fontWeight: isToday || done ? 600 : 400,
                     cursor: editable ? 'pointer' : 'default',

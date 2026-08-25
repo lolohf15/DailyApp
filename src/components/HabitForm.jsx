@@ -25,8 +25,9 @@ export default function HabitForm({ onSubmit, onClose }) {
 
   return (
     <div
-      onClick={onClose}
-      style={{
+        onClick={onClose}
+        className="sheet-backdrop"
+        style={{
         position: 'fixed',
         inset: 0,
         background: 'rgba(0,0,0,0.6)',
@@ -38,6 +39,7 @@ export default function HabitForm({ onSubmit, onClose }) {
     >
       <div
         onClick={e => e.stopPropagation()}
+        className="sheet"
         style={{
           background: 'var(--surface)',
           border: '1px solid var(--border)',
@@ -94,7 +96,7 @@ export default function HabitForm({ onSubmit, onClose }) {
                       transition: 'transform 120ms var(--ease-out)',
                     }}
                   >
-                    {active && <Check size={14} color="#fff" strokeWidth={3} />}
+                    {active && <Check size={14} color="var(--bg)" strokeWidth={3} />}
                   </button>
                 )
               })}
@@ -133,7 +135,7 @@ const buttonStyle = {
   border: 'none',
   borderRadius: 10,
   padding: '12px 14px',
-  color: '#fff',
+  color: 'var(--bg)',
   fontSize: 14,
   fontWeight: 500,
   cursor: 'pointer',

@@ -3,6 +3,7 @@ export default function NavIconButton({ onClick, label, children }) {
     <button
       onClick={onClick}
       aria-label={label}
+      className="press"
       style={{
         width: 28,
         height: 28,

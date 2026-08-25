@@ -53,7 +53,7 @@ export default function HabitsPage() {
             borderRadius: 10,
             border: 'none',
             background: 'var(--accent)',
-            color: '#fff',
+            color: 'var(--bg)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',

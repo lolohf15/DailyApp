@@ -5,6 +5,7 @@ export function Card({ to, label, children }) {
   return (
     <Link
       to={to}
+      className="press"
       style={{
         display: 'block',
         background: 'var(--surface)',
@@ -13,7 +14,7 @@ export function Card({ to, label, children }) {
         padding: 16,
         textDecoration: 'none',
         color: 'inherit',
-        transition: 'border-color 150ms var(--ease-out)',
+        transition: 'border-color 150ms var(--ease-out), transform 120ms var(--ease-out)',
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
@@ -39,7 +40,7 @@ export function SectionCard({ to, label, children }) {
         <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--muted)', letterSpacing: '0.07em', textTransform: 'uppercase' }}>
           {label}
         </span>
-        <Link to={to} style={{ display: 'flex', color: 'var(--muted)' }}>
+        <Link to={to} className="press" style={{ display: 'flex', color: 'var(--muted)' }}>
           <ChevronRight size={14} />
         </Link>
       </div>

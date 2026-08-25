@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { X, CheckCircle2 } from 'lucide-react'
 import HabitGrid from '../components/HabitGrid'
 import TaskList from '../components/TaskList'
 import { useTasksForDate } from '../hooks/useTasks'
@@ -7,6 +9,7 @@ import { useNote } from '../hooks/useNotes'
 import { todayStr } from '../lib/date'
 
 export default function CheckinPage() {
+  const navigate = useNavigate()
   const today = todayStr()
   const { tasks, loading: tasksLoading, toggle: toggleTask } = useTasksForDate(today)
   const { habits, loading: habitsLoading, toggle: toggleHabit, isDoneOnViewedDate } = useHabits(today, true)
@@ -42,9 +45,31 @@ export default function CheckinPage() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20, paddingTop: 20 }}>
-      <div>
-        <h1 style={{ fontSize: 20, fontWeight: 600, letterSpacing: '-0.02em' }}>Daily check-in</h1>
-        <p style={{ fontSize: 13, color: 'var(--muted)', marginTop: 2 }}>{dateLabel}</p>
+      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
+        <div>
+          <h1 style={{ fontSize: 20, fontWeight: 600, letterSpacing: '-0.02em' }}>Daily check-in</h1>
+          <p style={{ fontSize: 13, color: 'var(--muted)', marginTop: 2 }}>{dateLabel}</p>
+        </div>
+        <button
+          onClick={() => navigate('/')}
+          aria-label="Close"
+          className="press"
+          style={{
+            width: 32,
+            height: 32,
+            borderRadius: 10,
+            border: '1px solid var(--border)',
+            background: 'var(--surface-alt)',
+            color: 'var(--text)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'pointer',
+            flexShrink: 0,
+          }}
+        >
+          <X size={16} />
+        </button>
       </div>
 
       <HabitGrid
@@ -84,6 +109,13 @@ export default function CheckinPage() {
           <YesNoButton active={changed === false} onClick={() => setChanged(false)}>No</YesNoButton>
         </div>
 
+        {changed === false && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 14 }}>
+            <CheckCircle2 size={16} color="var(--success)" />
+            <p style={{ fontSize: 13, color: 'var(--muted)' }}>You're all set for today.</p>
+          </div>
+        )}
+
         {changed === true && (
           <div style={{ marginTop: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
             <textarea
@@ -113,7 +145,7 @@ export default function CheckinPage() {
                 border: 'none',
                 borderRadius: 10,
                 padding: '12px 14px',
-                color: '#fff',
+                color: 'var(--bg)',
                 fontSize: 14,
                 fontWeight: 500,
                 cursor: 'pointer',
@@ -121,6 +153,12 @@ export default function CheckinPage() {
             >
               {saving ? 'Saving...' : saved ? 'Saved' : 'Save note'}
             </button>
+            {saved && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <CheckCircle2 size={16} color="var(--success)" />
+                <p style={{ fontSize: 13, color: 'var(--muted)' }}>You're all set for today.</p>
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -138,7 +176,7 @@ function YesNoButton({ active, onClick, children }) {
         border: active ? 'none' : '1px solid var(--border)',
         borderRadius: 10,
         padding: '10px 14px',
-        color: active ? '#fff' : 'var(--text)',
+        color: active ? 'var(--bg)' : 'var(--text)',
         fontSize: 13,
         fontWeight: 500,
         cursor: 'pointer',
